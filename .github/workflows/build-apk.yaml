@@ -1,58 +1,17 @@
-name: Build Canli Haberler APK
-
-on:
-  push:
-    branches: [ "main" ]
-  workflow_dispatch:
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Fix .kt to .kts extensions if needed
+- name: Fix misnamed resource and gradle files
         run: |
           [ -f "settings.gradle.kt" ] && [ ! -f "settings.gradle.kts" ] && mv "settings.gradle.kt" "settings.gradle.kts"
           [ -f "build.gradle.kt" ] && [ ! -f "build.gradle.kts" ] && mv "build.gradle.kt" "build.gradle.kts"
           [ -f "app/build.gradle.kt" ] && [ ! -f "app/build.gradle.kts" ] && mv "app/build.gradle.kt" "app/build.gradle.kts"
-          ls -la
 
-      - name: Locate Gradle project root
-        run: |
-          SETTINGS_PATH=$(find . -maxdepth 3 -name "settings.gradle.kts" -o -name "settings.gradle" | head -n 1)
-          if [ -z "$SETTINGS_PATH" ]; then
-            echo "HATA: settings.gradle.kts veya settings.gradle bulunamadi!"
-            exit 1
+          if [ -f "app/src/main/res/drawable/h.txt" ]; then
+            mv "app/src/main/res/drawable/h.txt" "app/src/main/res/drawable/ic_launcher.xml"
           fi
-          PROJECT_DIR=$(dirname "$SETTINGS_PATH")
-          echo "Gradle kok dizini bulundu: $PROJECT_DIR"
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
-          cache-read-only: false
-
-      - name: Generate Gradle Wrapper
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: gradle wrapper --gradle-version 8.7
-
-      - name: Assemble Debug APK
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: canli-haberler-debug-apk
-          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
+          if [ -f "app/src/main/res/values/y.txt" ]; then
+            if grep -q "app_name" "app/src/main/res/values/y.txt"; then
+              mv "app/src/main/res/values/y.txt" "app/src/main/res/values/strings.xml"
+            else
+              mv "app/src/main/res/values/y.txt" "app/src/main/res/values/themes.xml"
+            fi
+          fi
