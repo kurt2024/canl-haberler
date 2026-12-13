@@ -13,12 +13,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Fix .kt to .kts extensions if needed
+        run: |
+          [ -f "settings.gradle.kt" ] && [ ! -f "settings.gradle.kts" ] && mv "settings.gradle.kt" "settings.gradle.kts"
+          [ -f "build.gradle.kt" ] && [ ! -f "build.gradle.kts" ] && mv "build.gradle.kt" "build.gradle.kts"
+          [ -f "app/build.gradle.kt" ] && [ ! -f "app/build.gradle.kts" ] && mv "app/build.gradle.kt" "app/build.gradle.kts"
+          ls -la
+
       - name: Locate Gradle project root
         run: |
           SETTINGS_PATH=$(find . -maxdepth 3 -name "settings.gradle.kts" -o -name "settings.gradle" | head -n 1)
           if [ -z "$SETTINGS_PATH" ]; then
             echo "HATA: settings.gradle.kts veya settings.gradle bulunamadi!"
-            ls -la
             exit 1
           fi
           PROJECT_DIR=$(dirname "$SETTINGS_PATH")
